@@ -1,0 +1,26 @@
+# 忽略根目录下的所有内容
+/*
+
+# 但是追踪 Autoadd 文件夹
+!Autoadd/
+
+# 排除 Autoadd 文件夹中的编译生成文件
+Autoadd/Makefile
+Autoadd/Makefile.Debug
+Autoadd/Makefile.Release
+Autoadd/*.pro.user
+Autoadd/*.o
+Autoadd/*.obj
+Autoadd/moc_*.cpp
+Autoadd/ui_*.h
+Autoadd/qrc_*.cpp
+Autoadd/*.user
+Autoadd/debug/
+Autoadd/release/
+
+# 排除翻译编译文件 (保留 .ts 源文件，排除 .qm 编译文件)
+Autoadd/*.qm
+Autoadd/image/*.qm
+
+# 不追踪 .gitignore 本身
+!.gitignore
