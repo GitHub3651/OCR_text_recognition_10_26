@@ -28,6 +28,9 @@ public:
     bool blueRectRedrawn;
     int rectAdded;
 
+    // 重写setPixmap，自动按比例缩放
+    void setPixmap(const QPixmap &pixmap);
+
 signals:
     void mousePressed(QMouseEvent *event);
     void mouseMoved(QMouseEvent *event);
@@ -40,7 +43,8 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
-    struct ColoredRect {
+    struct ColoredRect
+    {
         QRect rect;
         int color;
     };
@@ -58,7 +62,6 @@ private:
     QVector<QPolygonF> bluePolygons;
     QVector<ColoredRect> rectangles;
     int m_color;
-
 };
 
 #endif // IMAGELABEL_H

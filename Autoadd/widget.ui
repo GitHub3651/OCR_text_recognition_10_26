@@ -34,6 +34,11 @@
   <property name="windowTitle">
    <string/>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QWidget#Widget {
+    background: #FFFFFF;
+}</string>
+  </property>
   <layout class="QHBoxLayout" name="horizontalLayout_22">
    <item>
     <widget class="QWidget" name="imageWidget" native="true">
@@ -68,33 +73,26 @@
          <bool>true</bool>
         </property>
         <property name="styleSheet">
-         <string notr="true">
-QTabWidget::pane
+         <string notr="true">/* 父控件样式 */
+QTabWidget#tab1 {
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
 
-{
+/* 父控件下面的所有子 QGroupBox */
+QTabWidget#tab1 QTabWidget {
+    border: 1px solid rgb(156,156,156);
+    border-radius: 4px;
+    margin-top: 0.5ex;
+    background: #FFFFFF;
+}
 
-border-color: rgb(0, 0, 0);
-background-color: rgb(240, 240, 240);
-
-border-width: 0px;
-
-border-color:black;
-
-border-style:outset;
-
-border-radius: 3px;
-
-border-style:solid;
-	border-color:black;
-	border-top : 0.5px solid gray;
-	border-bottom : 0.5px solid gray;
-	border-left : 0.5px solid gray;
-	border-right : 0.5px solid gray;
-
-
-
-
-}​
+/* 父控件下面的所有 QWidget（如果子控件类型不确定） */
+QGroupBox#groupBox2 QWidget {
+    border: 1px solid rgb(156,156,156);
+    margin-top: 0.5ex;
+}
 </string>
         </property>
         <property name="tabPosition">
@@ -104,7 +102,7 @@ border-style:solid;
          <enum>QTabWidget::Rounded</enum>
         </property>
         <property name="currentIndex">
-         <number>2</number>
+         <number>0</number>
         </property>
         <property name="elideMode">
          <enum>Qt::ElideRight</enum>
@@ -125,10 +123,33 @@ border-style:solid;
          <bool>false</bool>
         </property>
         <widget class="QWidget" name="tab1">
+         <property name="styleSheet">
+          <string notr="true">/* 父控件样式 */
+QWidget#tab1 {
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background: #FFFFFF;
+}</string>
+         </property>
          <attribute name="title">
           <string>喷印识别操作菜单</string>
          </attribute>
          <layout class="QVBoxLayout" name="verticalLayout_7">
+          <property name="spacing">
+           <number>6</number>
+          </property>
+          <property name="leftMargin">
+           <number>6</number>
+          </property>
+          <property name="topMargin">
+           <number>6</number>
+          </property>
+          <property name="rightMargin">
+           <number>6</number>
+          </property>
+          <property name="bottomMargin">
+           <number>6</number>
+          </property>
           <item>
            <widget class="QScrollArea" name="scrollArea">
             <property name="sizePolicy">
@@ -149,6 +170,12 @@ border-style:solid;
               <height>16777215</height>
              </size>
             </property>
+            <property name="styleSheet">
+             <string notr="true">QScrollArea#scrollArea {
+    border: none;
+}
+</string>
+            </property>
             <property name="frameShape">
              <enum>QFrame::Box</enum>
             </property>
@@ -163,320 +190,349 @@ border-style:solid;
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>1446</width>
-               <height>164</height>
+               <width>1454</width>
+               <height>174</height>
               </rect>
              </property>
-             <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="2,1,1">
+             <property name="styleSheet">
+              <string notr="true">QWidget#scrollAreaWidgetContents {
+    border: none;
+    background: #FFFFFF;
+}</string>
+             </property>
+             <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="0,1,1">
+              <property name="spacing">
+               <number>2</number>
+              </property>
+              <property name="leftMargin">
+               <number>2</number>
+              </property>
+              <property name="topMargin">
+               <number>2</number>
+              </property>
+              <property name="rightMargin">
+               <number>2</number>
+              </property>
+              <property name="bottomMargin">
+               <number>2</number>
+              </property>
               <item>
-               <layout class="QHBoxLayout" name="horizontalLayout">
-                <item>
-                 <widget class="QToolButton" name="HandwareDetect">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">border-width:1px;
+               <widget class="QFrame" name="tab1_frame1">
+                <property name="frameShape">
+                 <enum>QFrame::Box</enum>
+                </property>
+                <property name="frameShadow">
+                 <enum>QFrame::Raised</enum>
+                </property>
+                <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,1,1,1,1,1,1">
+                 <item>
+                  <widget class="QToolButton" name="HandwareDetect">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>100</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>100</height>
+                    </size>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">border-width:1px;
 </string>
-                  </property>
-                  <property name="text">
-                   <string>打开相机(F1)</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="image/image.qrc">
-                    <normaloff>:/Img_Icon_camera3.ico</normaloff>:/Img_Icon_camera3.ico</iconset>
-                  </property>
-                  <property name="iconSize">
-                   <size>
-                    <width>45</width>
-                    <height>45</height>
-                   </size>
-                  </property>
-                  <property name="shortcut">
-                   <string>F1</string>
-                  </property>
-                  <property name="checkable">
-                   <bool>false</bool>
-                  </property>
-                  <property name="autoRepeat">
-                   <bool>false</bool>
-                  </property>
-                  <property name="autoExclusive">
-                   <bool>false</bool>
-                  </property>
-                  <property name="popupMode">
-                   <enum>QToolButton::DelayedPopup</enum>
-                  </property>
-                  <property name="toolButtonStyle">
-                   <enum>Qt::ToolButtonTextUnderIcon</enum>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="VideoShoot">
-                  <property name="enabled">
-                   <bool>true</bool>
-                  </property>
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>单次识别</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="image/image.qrc">
-                    <normaloff>:/11.png</normaloff>:/11.png</iconset>
-                  </property>
-                  <property name="iconSize">
-                   <size>
-                    <width>45</width>
-                    <height>45</height>
-                   </size>
-                  </property>
-                  <property name="shortcut">
-                   <string>F4</string>
-                  </property>
-                  <property name="toolButtonStyle">
-                   <enum>Qt::ToolButtonTextUnderIcon</enum>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="Saveimage">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>保存模板图像</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="image/image.qrc">
-                    <normaloff>:/Img_Icon_image.ico</normaloff>:/Img_Icon_image.ico</iconset>
-                  </property>
-                  <property name="iconSize">
-                   <size>
-                    <width>45</width>
-                    <height>45</height>
-                   </size>
-                  </property>
-                  <property name="shortcut">
-                   <string/>
-                  </property>
-                  <property name="toolButtonStyle">
-                   <enum>Qt::ToolButtonTextUnderIcon</enum>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="plcbtn">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>外部触发识别</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="image/image.qrc">
-                    <normaloff>:/4.png</normaloff>:/4.png</iconset>
-                  </property>
-                  <property name="iconSize">
-                   <size>
-                    <width>45</width>
-                    <height>45</height>
-                   </size>
-                  </property>
-                  <property name="shortcut">
-                   <string>F7</string>
-                  </property>
-                  <property name="toolButtonStyle">
-                   <enum>Qt::ToolButtonTextUnderIcon</enum>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="ReShoot">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>连续识别</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="image/image.qrc">
-                    <normaloff>:/11.png</normaloff>:/11.png</iconset>
-                  </property>
-                  <property name="iconSize">
-                   <size>
-                    <width>45</width>
-                    <height>45</height>
-                   </size>
-                  </property>
-                  <property name="shortcut">
-                   <string/>
-                  </property>
-                  <property name="toolButtonStyle">
-                   <enum>Qt::ToolButtonTextUnderIcon</enum>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="cancel">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>取消识别</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="image/image.qrc">
-                    <normaloff>:/10.png</normaloff>:/10.png</iconset>
-                  </property>
-                  <property name="iconSize">
-                   <size>
-                    <width>45</width>
-                    <height>45</height>
-                   </size>
-                  </property>
-                  <property name="shortcut">
-                   <string/>
-                  </property>
-                  <property name="toolButtonStyle">
-                   <enum>Qt::ToolButtonTextUnderIcon</enum>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="CloseCamera">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                    <horstretch>0</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>100</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>16777215</width>
-                    <height>100</height>
-                   </size>
-                  </property>
-                  <property name="text">
-                   <string>关闭相机</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="image/image.qrc">
-                    <normaloff>:/Img_Icon_camera3.ico</normaloff>:/Img_Icon_camera3.ico</iconset>
-                  </property>
-                  <property name="iconSize">
-                   <size>
-                    <width>45</width>
-                    <height>45</height>
-                   </size>
-                  </property>
-                  <property name="shortcut">
-                   <string>F6</string>
-                  </property>
-                  <property name="toolButtonStyle">
-                   <enum>Qt::ToolButtonTextUnderIcon</enum>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
+                   </property>
+                   <property name="text">
+                    <string>打开相机(F1)</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="image/image.qrc">
+                     <normaloff>:/Img_Icon_camera3.ico</normaloff>:/Img_Icon_camera3.ico</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>45</width>
+                     <height>45</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string>F1</string>
+                   </property>
+                   <property name="checkable">
+                    <bool>false</bool>
+                   </property>
+                   <property name="autoRepeat">
+                    <bool>false</bool>
+                   </property>
+                   <property name="autoExclusive">
+                    <bool>false</bool>
+                   </property>
+                   <property name="popupMode">
+                    <enum>QToolButton::DelayedPopup</enum>
+                   </property>
+                   <property name="toolButtonStyle">
+                    <enum>Qt::ToolButtonTextUnderIcon</enum>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="VideoShoot">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>100</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>100</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>单次识别</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="image/image.qrc">
+                     <normaloff>:/11.png</normaloff>:/11.png</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>45</width>
+                     <height>45</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string>F4</string>
+                   </property>
+                   <property name="toolButtonStyle">
+                    <enum>Qt::ToolButtonTextUnderIcon</enum>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="Saveimage">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>100</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>100</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>保存模板图像</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="image/image.qrc">
+                     <normaloff>:/Img_Icon_image.ico</normaloff>:/Img_Icon_image.ico</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>45</width>
+                     <height>45</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string/>
+                   </property>
+                   <property name="toolButtonStyle">
+                    <enum>Qt::ToolButtonTextUnderIcon</enum>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="plcbtn">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>100</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>100</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>外部触发识别</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="image/image.qrc">
+                     <normaloff>:/4.png</normaloff>:/4.png</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>45</width>
+                     <height>45</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string>F7</string>
+                   </property>
+                   <property name="toolButtonStyle">
+                    <enum>Qt::ToolButtonTextUnderIcon</enum>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="ReShoot">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>100</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>100</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>连续识别</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="image/image.qrc">
+                     <normaloff>:/11.png</normaloff>:/11.png</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>45</width>
+                     <height>45</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string/>
+                   </property>
+                   <property name="toolButtonStyle">
+                    <enum>Qt::ToolButtonTextUnderIcon</enum>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="cancel">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>100</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>100</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>取消识别</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="image/image.qrc">
+                     <normaloff>:/10.png</normaloff>:/10.png</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>45</width>
+                     <height>45</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string/>
+                   </property>
+                   <property name="toolButtonStyle">
+                    <enum>Qt::ToolButtonTextUnderIcon</enum>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="CloseCamera">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>100</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>100</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>关闭相机</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="image/image.qrc">
+                     <normaloff>:/Img_Icon_camera3.ico</normaloff>:/Img_Icon_camera3.ico</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>45</width>
+                     <height>45</height>
+                    </size>
+                   </property>
+                   <property name="shortcut">
+                    <string>F6</string>
+                   </property>
+                   <property name="toolButtonStyle">
+                    <enum>Qt::ToolButtonTextUnderIcon</enum>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
               </item>
               <item>
                <widget class="QFrame" name="tab1_frame2">
@@ -488,6 +544,9 @@ border-style:solid;
                 </property>
                 <property name="frameShape">
                  <enum>QFrame::Box</enum>
+                </property>
+                <property name="frameShadow">
+                 <enum>QFrame::Raised</enum>
                 </property>
                 <layout class="QGridLayout" name="gridLayout_2" rowstretch="1,1,1" columnstretch="0,0">
                  <item row="0" column="0">
@@ -651,6 +710,9 @@ p, li { white-space: pre-wrap; }
                 </property>
                 <property name="frameShape">
                  <enum>QFrame::Box</enum>
+                </property>
+                <property name="frameShadow">
+                 <enum>QFrame::Raised</enum>
                 </property>
                 <layout class="QGridLayout" name="gridLayout_4">
                  <item row="0" column="0">
@@ -867,10 +929,31 @@ p, li { white-space: pre-wrap; }
          </layout>
         </widget>
         <widget class="QWidget" name="tab2">
+         <property name="styleSheet">
+          <string notr="true">/* 父控件样式 */
+QWidget#tab2 {
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+</string>
+         </property>
          <attribute name="title">
           <string>图像设置</string>
          </attribute>
          <layout class="QHBoxLayout" name="horizontalLayout_19" stretch="1,1,1">
+          <property name="leftMargin">
+           <number>6</number>
+          </property>
+          <property name="topMargin">
+           <number>6</number>
+          </property>
+          <property name="rightMargin">
+           <number>6</number>
+          </property>
+          <property name="bottomMargin">
+           <number>6</number>
+          </property>
           <item>
            <widget class="QFrame" name="tab2_frame1">
             <property name="frameShape">
@@ -1797,10 +1880,30 @@ p, li { white-space: pre-wrap; }
          </layout>
         </widget>
         <widget class="QWidget" name="tab3">
+         <property name="styleSheet">
+          <string notr="true">/* 父控件样式 */
+QWidget#tab3 {
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background: #FFFFFF;
+}</string>
+         </property>
          <attribute name="title">
           <string>触发设置</string>
          </attribute>
          <layout class="QHBoxLayout" name="horizontalLayout_20" stretch="1,3,2,1">
+          <property name="leftMargin">
+           <number>6</number>
+          </property>
+          <property name="topMargin">
+           <number>6</number>
+          </property>
+          <property name="rightMargin">
+           <number>6</number>
+          </property>
+          <property name="bottomMargin">
+           <number>6</number>
+          </property>
           <item>
            <widget class="QFrame" name="tab3_frame1">
             <property name="frameShape">
@@ -1915,6 +2018,12 @@ p, li { white-space: pre-wrap; }
           </item>
           <item>
            <widget class="QFrame" name="tab3_frame2">
+            <property name="frameShape">
+             <enum>QFrame::Box</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Raised</enum>
+            </property>
             <layout class="QGridLayout" name="gridLayout_10">
              <property name="leftMargin">
               <number>2</number>
@@ -2176,6 +2285,12 @@ p, li { white-space: pre-wrap; }
           </item>
           <item>
            <widget class="QFrame" name="tab3_frame3">
+            <property name="frameShape">
+             <enum>QFrame::Box</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Raised</enum>
+            </property>
             <layout class="QGridLayout" name="gridLayout_8">
              <property name="leftMargin">
               <number>2</number>
@@ -2537,6 +2652,12 @@ p, li { white-space: pre-wrap; }
           </item>
           <item>
            <widget class="QFrame" name="tab3_frame4">
+            <property name="frameShape">
+             <enum>QFrame::Box</enum>
+            </property>
+            <property name="frameShadow">
+             <enum>QFrame::Raised</enum>
+            </property>
             <layout class="QGridLayout" name="gridLayout_9">
              <property name="leftMargin">
               <number>2</number>
@@ -2705,6 +2826,21 @@ p, li { white-space: pre-wrap; }
       <item>
        <widget class="QWidget" name="configArea" native="true">
         <layout class="QHBoxLayout" name="horizontalLayout_21" stretch="3,1,1">
+         <property name="spacing">
+          <number>4</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
          <item>
           <widget class="QGroupBox" name="imagedisplayBox">
            <property name="sizePolicy">
@@ -2713,7 +2849,32 @@ p, li { white-space: pre-wrap; }
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
+           <property name="styleSheet">
+            <string notr="true">QGroupBox#imagedisplayBox {
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background: #FFFFFF;
+}</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignCenter</set>
+           </property>
            <layout class="QHBoxLayout" name="horizontalLayout_2">
+            <property name="spacing">
+             <number>2</number>
+            </property>
+            <property name="leftMargin">
+             <number>2</number>
+            </property>
+            <property name="topMargin">
+             <number>2</number>
+            </property>
+            <property name="rightMargin">
+             <number>2</number>
+            </property>
+            <property name="bottomMargin">
+             <number>2</number>
+            </property>
             <item>
              <widget class="ImageLabel" name="image_undetected">
               <property name="sizePolicy">
@@ -2735,7 +2896,7 @@ p, li { white-space: pre-wrap; }
                </size>
               </property>
               <property name="styleSheet">
-               <string notr="true">QLabel
+               <string notr="true">/*QLabel
 {
 	
 	border-style:solid;
@@ -2745,6 +2906,11 @@ p, li { white-space: pre-wrap; }
 	border-left : 0.5px solid gray;
 	border-right : 0.5px solid gray;
 
+}
+*/
+
+ImageLabel#image_undetected {
+    border: none;
 }</string>
               </property>
               <property name="lineWidth">
@@ -2766,6 +2932,13 @@ p, li { white-space: pre-wrap; }
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
+           <property name="styleSheet">
+            <string notr="true">QGroupBox#groupBox1 {   /* 只作用于 objectName 为 myFrame 的 QFrame */
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background: #FFFFFF;
+}</string>
+           </property>
            <layout class="QVBoxLayout" name="verticalLatout">
             <property name="topMargin">
              <number>1</number>
@@ -2773,7 +2946,7 @@ p, li { white-space: pre-wrap; }
             <item>
              <widget class="QLabel" name="statusLabel">
               <property name="sizePolicy">
-               <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                 <horstretch>0</horstretch>
                 <verstretch>0</verstretch>
                </sizepolicy>
@@ -2795,7 +2968,7 @@ p, li { white-space: pre-wrap; }
             <item>
              <widget class="QLabel" name="resultlabel_2">
               <property name="sizePolicy">
-               <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                 <horstretch>0</horstretch>
                 <verstretch>0</verstretch>
                </sizepolicy>
@@ -2817,7 +2990,7 @@ p, li { white-space: pre-wrap; }
             <item>
              <widget class="QLabel" name="resultlabel_3">
               <property name="sizePolicy">
-               <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                 <horstretch>0</horstretch>
                 <verstretch>0</verstretch>
                </sizepolicy>
@@ -2860,14 +3033,27 @@ p, li { white-space: pre-wrap; }
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">QGroupBox {
+            <string notr="true">/* 父控件样式 */
+QGroupBox#groupBox2 {
+    border: 1px solid #000000;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
 
-            border-color: rgb(156, 156, 156);
-            border-width: 1px;
-            border-style: solid;
-			
-            margin-top: 0.5ex;
-        }</string>
+/* 父控件下面的所有子 QGroupBox */
+QGroupBox#groupBox2 QGroupBox {
+    border: 1px solid rgb(156,156,156);
+    border-radius: 4px;
+    margin-top: 0.5ex;
+    background: #FFFFFF;
+}
+
+/* 父控件下面的所有 QWidget（如果子控件类型不确定） */
+QGroupBox#groupBox2 QWidget {
+    border: 1px solid rgb(156,156,156);
+    margin-top: 0.5ex;
+}
+</string>
            </property>
            <property name="title">
             <string/>
@@ -2905,6 +3091,24 @@ p, li { white-space: pre-wrap; }
               <layout class="QGridLayout" name="gridLayout">
                <item row="0" column="2">
                 <widget class="QPushButton" name="cut_cancelButton_2">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
+                  </size>
+                 </property>
                  <property name="text">
                   <string>清除计数</string>
                  </property>
@@ -2921,13 +3125,37 @@ p, li { white-space: pre-wrap; }
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
-                   <height>35</height>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
                   </size>
                  </property>
                 </widget>
                </item>
                <item row="1" column="0" colspan="3">
                 <widget class="QLabel" name="speedLabel">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
+                  </size>
+                 </property>
                  <property name="frameShape">
                   <enum>QFrame::Box</enum>
                  </property>
@@ -2982,7 +3210,7 @@ p, li { white-space: pre-wrap; }
                <item>
                 <widget class="QLineEdit" name="ngnum">
                  <property name="sizePolicy">
-                  <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                    <horstretch>0</horstretch>
                    <verstretch>0</verstretch>
                   </sizepolicy>
@@ -2990,13 +3218,37 @@ p, li { white-space: pre-wrap; }
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
-                   <height>35</height>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
                   </size>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QPushButton" name="cut_cancelButton_3">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
+                  </size>
+                 </property>
                  <property name="text">
                   <string>清除计数</string>
                  </property>
@@ -3047,6 +3299,23 @@ p, li { white-space: pre-wrap; }
               <layout class="QHBoxLayout" name="horizontalLayout_15">
                <item>
                 <widget class="QLabel" name="resultlabel">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QLabel {
+    border: none;            /* 移除边框 */
+}</string>
+                 </property>
                  <property name="frameShape">
                   <enum>QFrame::Box</enum>
                  </property>
@@ -3109,7 +3378,13 @@ p, li { white-space: pre-wrap; }
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
-                   <height>35</height>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
                   </size>
                  </property>
                 </widget>
@@ -3168,7 +3443,13 @@ p, li { white-space: pre-wrap; }
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
-                   <height>35</height>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
                   </size>
                  </property>
                 </widget>
@@ -3227,15 +3508,44 @@ p, li { white-space: pre-wrap; }
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
-                   <height>35</height>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
                   </size>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QLabel" name="label_33">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QLabel {
+    border: none;            /* 移除边框 */
+}</string>
+                 </property>
                  <property name="frameShape">
-                  <enum>QFrame::Box</enum>
+                  <enum>QFrame::NoFrame</enum>
                  </property>
                  <property name="text">
                   <string>%</string>

@@ -20,7 +20,7 @@
 #include "ccrashstack.h"
 #endif
 QFile logFile;
-using namespace  std;
+using namespace std;
 #define APP_VERSION "5.14.2"
 #pragma execution_character_set("utf-8")
 
@@ -30,32 +30,34 @@ void messageHandler(QtMsgType type, const QMessageLogContext &context, const QSt
     const char *file = context.file ? context.file : "";
     const char *function = context.function ? context.function : "";
     QString logMessage = QString("%1 - %2 (%3:%4, %5)\n")
-            .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz"))
-            .arg(localMsg.constData())
-            .arg(file)
-            .arg(context.line)
-            .arg(function);
+                             .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss.zzz"))
+                             .arg(localMsg.constData())
+                             .arg(file)
+                             .arg(context.line)
+                             .arg(function);
 
-    if (logFile.isOpen()) {
+    if (logFile.isOpen())
+    {
         logFile.write(logMessage.toLocal8Bit());
         logFile.flush();
     }
 
     fprintf(stderr, "%s", logMessage.toLocal8Bit().constData());
 
-    if (type == QtFatalMsg) {
+    if (type == QtFatalMsg)
+    {
         abort();
     }
 }
 
-
 #ifdef Q_OS_WIN
-long __stdcall callback(_EXCEPTION_POINTERS* excp)
+long __stdcall callback(_EXCEPTION_POINTERS *excp)
 {
     CCrashStack crashStack(excp);
     QString sCrashInfo = crashStack.GetExceptionInfo();
 
-    if (logFile.isOpen()) {
+    if (logFile.isOpen())
+    {
         logFile.write("\nCrash detected!\n");
         logFile.write(sCrashInfo.toUtf8());
         logFile.flush();
@@ -69,15 +71,19 @@ void setupLogging()
 {
     QString logDirPath = QCoreApplication::applicationDirPath() + "/log";
     QDir logDir(logDirPath);
-    if (!logDir.exists()) {
+    if (!logDir.exists())
+    {
         logDir.mkpath(".");
     }
 
     QString logPath = logDirPath + "/app_log.txt";
     logFile.setFileName(logPath);
-    if (logFile.open(QIODevice::Append | QIODevice::Text)) {
+    if (logFile.open(QIODevice::Append | QIODevice::Text))
+    {
         qDebug() << "Logging to" << logPath;
-    } else {
+    }
+    else
+    {
         qWarning() << "Failed to open log file" << logPath;
     }
 
@@ -94,7 +100,8 @@ void setupLogging()
 // 定义有效期（单位：天）
 const int VALID_DAYS = 10000;
 
-bool checkExpiration() {
+bool checkExpiration()
+{
     QString appDataPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(appDataPath);
     QString filePath = appDataPath + "/license.dat";
@@ -102,11 +109,13 @@ bool checkExpiration() {
     QString key = "YourSecretKey123!"; // 自定义加密密钥
 
     // 检查是否首次运行
-    if (!QFile::exists(filePath)) {
+    if (!QFile::exists(filePath))
+    {
         QDateTime firstRunTime = QDateTime::currentDateTime();
         QString encryptedTime = CryptoUtils::encrypt(firstRunTime.toString(Qt::ISODate), key);
         QFile file(filePath);
-        if (file.open(QIODevice::WriteOnly)) {
+        if (file.open(QIODevice::WriteOnly))
+        {
             file.write(encryptedTime.toUtf8());
             file.close();
         }
@@ -115,7 +124,8 @@ bool checkExpiration() {
 
     // 读取首次运行时间
     QFile file(filePath);
-    if (file.open(QIODevice::ReadOnly)) {
+    if (file.open(QIODevice::ReadOnly))
+    {
         QByteArray encryptedData = file.readAll();
         QString decryptedTime = CryptoUtils::decrypt(QString(encryptedData), key);
         QDateTime firstRunTime = QDateTime::fromString(decryptedTime, Qt::ISODate);
@@ -123,7 +133,8 @@ bool checkExpiration() {
 
         // 计算时间差
         qint64 daysElapsed = firstRunTime.daysTo(QDateTime::currentDateTime());
-        if (daysElapsed > VALID_DAYS) {
+        if (daysElapsed > VALID_DAYS)
+        {
             QMessageBox::critical(nullptr, "过期提示", "软件已过期，请联系供应商！");
             return false;
         }
@@ -137,14 +148,15 @@ int main(int argc, char *argv[])
     Widget w;
 
     // ------------------------- 插入有效期检查 -------------------------
-    if (!checkExpiration()) {
-            return -1; // 过期则直接退出
-        }
+    if (!checkExpiration())
+    {
+        return -1; // 过期则直接退出
+    }
     // 初始化一个共享内存对象，用于检查程序是否已被打开
     QSharedMemory shared("ecust");
 
     // 检查共享内存是否已附加，如果已附加则说明程序已运行，防止重复打开
-    if (shared.attach())//共享内存被占用则直接返回
+    if (shared.attach()) // 共享内存被占用则直接返回
     {
         QMessageBox::warning(NULL, QStringLiteral("Warning"), "程序运行中避免重复打开");
         return 0;
@@ -156,6 +168,6 @@ int main(int argc, char *argv[])
     SetUnhandledExceptionFilter(callback);
 #endif
     setupLogging();
-    w.show();
+    w.showMaximized();
     return a.exec();
 }

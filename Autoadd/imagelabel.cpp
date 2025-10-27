@@ -2,12 +2,21 @@
 #include <QPainter>
 #include <QMouseEvent>
 #include <QDebug>
-#include<QString>
+#include <QString>
 #include <QMessageBox>
 ImageLabel::ImageLabel(QWidget *parent)
-    : QLabel(parent), drawing(false), m_color(1), allowBlueDraw(false),blueRectRedrawn(false)
-    ,rectAdded(0)
+    : QLabel(parent), drawing(false), m_color(1), allowBlueDraw(false), blueRectRedrawn(false), rectAdded(0)
 {
+    // 设置尺寸策略：响应布局但不响应内容
+    setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+
+    // 图像显示设置：居中显示，保持图片比例
+    setAlignment(Qt::AlignCenter);
+    setScaledContents(false); // 关闭自动缩放，手动控制保持比例
+
+    // 设置最小和最大尺寸限制
+    setMinimumSize(200, 150);
+    setMaximumSize(800, 600);
 }
 
 void ImageLabel::setColor(int color)
@@ -17,7 +26,8 @@ void ImageLabel::setColor(int color)
 
 void ImageLabel::addSelectionRect(const QRect &rect, int color)
 {
-    switch (color) {
+    switch (color)
+    {
     case 1:
         redRects.clear();
         redRects.append(rect);
@@ -28,7 +38,7 @@ void ImageLabel::addSelectionRect(const QRect &rect, int color)
     case 3:
         blueRects.clear();
         blueRects.append(rect);
-        rectAdded = rectAdded+1;
+        rectAdded = rectAdded + 1;
         break;
     default:
         yellowRects.append(rect);
@@ -39,7 +49,7 @@ void ImageLabel::addSelectionRect(const QRect &rect, int color)
 
 QRect ImageLabel::getSelectionRect() const
 {
-    qDebug()<<"mcolor"<<m_color;
+    qDebug() << "mcolor" << m_color;
     return selectionRect;
 }
 
@@ -78,7 +88,8 @@ void ImageLabel::clearblueRects()
 }
 void ImageLabel::addSelectionPolygon(const QPolygonF &polygon, int color)
 {
-    switch (color) {
+    switch (color)
+    {
     case 1:
         redRects.clear();
         redPolygons.append(polygon);
@@ -124,8 +135,9 @@ bool ImageLabel::isDrawing() const
 
 void ImageLabel::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton) {
-        if(m_color==3)
+    if (event->button() == Qt::LeftButton)
+    {
+        if (m_color == 3)
         {
             clearblueRects();
         }
@@ -139,7 +151,8 @@ void ImageLabel::mousePressEvent(QMouseEvent *event)
 
 void ImageLabel::mouseMoveEvent(QMouseEvent *event)
 {
-    if (drawing) {
+    if (drawing)
+    {
         selectionRect = QRect(startPoint, event->pos()).normalized();
         update();
     }
@@ -148,11 +161,13 @@ void ImageLabel::mouseMoveEvent(QMouseEvent *event)
 
 void ImageLabel::mouseReleaseEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton) {
+    if (event->button() == Qt::LeftButton)
+    {
         drawing = false;
         selectionRect = QRect(startPoint, event->pos()).normalized();
         addSelectionRect(selectionRect, m_color);
-        if (m_color == 3) {
+        if (m_color == 3)
+        {
             blueRectRedrawn = true;
         }
         update();
@@ -228,4 +243,17 @@ void ImageLabel::paintEvent(QPaintEvent *event)
         }
         painter.drawRect(selectionRect);
     }
+}
+
+void ImageLabel::setPixmap(const QPixmap &pixmap)
+{
+    if (pixmap.isNull())
+    {
+        QLabel::setPixmap(pixmap);
+        return;
+    }
+
+    // 按比例缩放图片以适应控件大小，保持宽高比
+    QPixmap scaledPixmap = pixmap.scaled(size(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QLabel::setPixmap(scaledPixmap);
 }
