@@ -82,23 +82,16 @@ Widget::Widget(QWidget *parent)
       zhuizong(nullptr),
       first(false),
       savefirst(false),
-      imageLabel(new ImageLabel(this))
+      imageLabel(nullptr)
 {
     ui->setupUi(this);
 
-    // 替换原有QLabel为自定义ImageLabel，支持绘制选择框
-    imageLabel = new ImageLabel(this);
-    imageLabel->setGeometry(ui->image_undetected->geometry());
-    imageLabel->setParent(ui->image_undetected->parentWidget());
-    imageLabel->setStyleSheet(ui->image_undetected->styleSheet());
-    imageLabel->setFont(ui->image_undetected->font());
-    imageLabel->setAlignment(ui->image_undetected->alignment());
-    delete ui->image_undetected;
-    ui->image_undetected = imageLabel;
+    // UI 文件中已经是 ImageLabel，直接使用
+    imageLabel = ui->image_undetected;
 
     // 注册Qt元类型，用于跨线程信号传递
     qRegisterMetaType<cv::Mat>("cv::Mat");
-    qRegisterMetaType<cv::Mat*>("cv::Mat*");
+    qRegisterMetaType<cv::Mat *>("cv::Mat*");
     qRegisterMetaType<Rect2d>("Rect2d");
     qRegisterMetaType<QString>("QString");
 
@@ -123,7 +116,8 @@ Widget::Widget(QWidget *parent)
                          config->visualize, config->use_tensorrt, config->use_fp16);
 
     // 初始化分类器（角度分类）
-    if (config->use_angle_cls == true) {
+    if (config->use_angle_cls == true)
+    {
         cls = new Classifier(config->cls_model_dir, config->use_gpu, config->gpu_id,
                              config->gpu_mem, config->cpu_math_library_num_threads,
                              config->use_mkldnn, config->cls_thresh,
@@ -164,7 +158,7 @@ Widget::~Widget()
     delete myImage;
 
     // 关闭相机
-    if(m_pcMyCamera)
+    if (m_pcMyCamera)
     {
         m_pcMyCamera->Close();
         delete m_pcMyCamera;
@@ -172,7 +166,7 @@ Widget::~Widget()
     }
 
     // 停止工作线程
-    if(myThread->isRunning())
+    if (myThread->isRunning())
     {
         myThread->requestInterruption();
         myThread->wait();
@@ -184,7 +178,8 @@ Widget::~Widget()
     // 删除临时模板文件
     QString filePath = "muban.png";
     QFile file(filePath);
-    if (file.exists()) {
+    if (file.exists())
+    {
         file.remove();
     }
 }
@@ -201,9 +196,9 @@ void Widget::initWidget()
     // 创建图像保存文件夹
     QString imagePath = QDir::currentPath() + "/myImage/";
     QDir dstDir(imagePath);
-    if(!dstDir.exists())
+    if (!dstDir.exists())
     {
-        if(!dstDir.mkdir(imagePath))
+        if (!dstDir.mkdir(imagePath))
         {
             qDebug() << "创建Image文件夹失败！";
         }
@@ -219,10 +214,11 @@ void Widget::initWidget()
     templatematch = new TemplateMatch();
 
     // 连接线程信号槽 - 图像显示
-    connect(myThread, SIGNAL(signal_messImage(cv::Mat*)), this, SLOT(slot_displayAndDetect(cv::Mat*)));
+    connect(myThread, SIGNAL(signal_messImage(cv::Mat *)), this, SLOT(slot_displayAndDetect(cv::Mat *)));
 
     // 连接线程信号槽 - 图像检测（根据检测模式选择不同的处理函数）
-    QObject::connect(myThread, &MyThread::signal_sendForDetection, this, [this](cv::Mat* img, Rect2d rect) {
+    QObject::connect(myThread, &MyThread::signal_sendForDetection, this, [this](cv::Mat *img, Rect2d rect)
+                     {
         if (ui->comboBox_4->currentIndex() == 2) {
             this->slot_readAndDetect(img, rect);       // OCR识别模式
         } else if(ui->comboBox_4->currentIndex() == 0) {
@@ -230,8 +226,7 @@ void Widget::initWidget()
         }
         else if(ui->comboBox_4->currentIndex() == 1){
             this->slot_readAndDetect4(img, rect);      // 字库匹配模式
-        }
-    });
+        } });
 
     // 连接其他信号槽
     connect(myThread, SIGNAL(signal_cleanlabel()), this, SLOT(slot_clearResultLabel()));
@@ -258,17 +253,17 @@ cv::Mat QImage2cvMat(QImage image)
     case QImage::Format_ARGB32_Premultiplied:
     {
         cv::Mat mat_temp = cv::Mat(image.height(), image.width(), CV_8UC4,
-                                   (void*)image.constBits(), image.bytesPerLine());
+                                   (void *)image.constBits(), image.bytesPerLine());
         cvtColor(mat_temp, mat, cv::COLOR_BGRA2BGR);
         break;
     }
     case QImage::Format_RGB888:
         mat = cv::Mat(image.height(), image.width(), CV_8UC3,
-                     (void*)image.constBits(), image.bytesPerLine());
+                      (void *)image.constBits(), image.bytesPerLine());
         break;
     case QImage::Format_Indexed8:
         mat = cv::Mat(image.height(), image.width(), CV_8UC1,
-                     (void*)image.constBits(), image.bytesPerLine());
+                      (void *)image.constBits(), image.bytesPerLine());
         break;
     }
     return mat;
@@ -291,7 +286,8 @@ string Widget::qstr2str(const QString qstr)
  */
 void Widget::rightremove()
 {
-    if (!client->Connected()) {
+    if (!client->Connected())
+    {
         return;
     }
 
@@ -314,7 +310,8 @@ void Widget::rightremove()
  */
 void Widget::wrongremove()
 {
-    if (!client->Connected()) {
+    if (!client->Connected())
+    {
         return;
     }
 
@@ -343,7 +340,7 @@ void Widget::wrongremove()
  */
 void Widget::saveImage(QString format, QString savePath)
 {
-    if(ui->image_undetected->pixmap() == NULL)
+    if (ui->image_undetected->pixmap() == NULL)
     {
         QMessageBox::warning(this, "警告", "保存失败,未采集到图像！");
         return;
@@ -351,7 +348,7 @@ void Widget::saveImage(QString format, QString savePath)
 
     QPixmap pixmap = *(ui->image_undetected->pixmap());
     QImage img = pixmap.toImage();
-    Mat* image = QImageToMat(img);
+    Mat *image = QImageToMat(img);
 
     // 去除格式字符串中的点号
     if (format.startsWith("."))
@@ -373,10 +370,13 @@ void Widget::saveImage(QString format, QString savePath)
     QRect selectionRect = imageLabel->getSelectionRect();
     cv::Mat croppedImage;
 
-    if (selectionRect.isNull()) {
+    if (selectionRect.isNull())
+    {
         delete image;
         return;
-    } else {
+    }
+    else
+    {
         // 将选择框坐标从QLabel坐标转换为图像坐标
         double xRatio = static_cast<double>(image->cols) / imageLabel->width();
         double yRatio = static_cast<double>(image->rows) / imageLabel->height();
@@ -385,16 +385,18 @@ void Widget::saveImage(QString format, QString savePath)
             static_cast<int>(selectionRect.left() * xRatio),
             static_cast<int>(selectionRect.top() * yRatio),
             static_cast<int>(selectionRect.width() * xRatio),
-            static_cast<int>(selectionRect.height() * yRatio)
-        );
+            static_cast<int>(selectionRect.height() * yRatio));
 
         // 确保ROI在图像边界内
         roi &= cv::Rect(0, 0, image->cols, image->rows);
 
-        if (roi.width <= 0 || roi.height <= 0) {
+        if (roi.width <= 0 || roi.height <= 0)
+        {
             delete image;
             return;
-        } else {
+        }
+        else
+        {
             croppedImage = (*image)(roi);
         }
     }
@@ -422,7 +424,7 @@ void Widget::saveImage(QString format, QString savePath)
  */
 void Widget::saveImage2(QString format, QString savePath)
 {
-    if(ui->image_undetected->pixmap() == NULL)
+    if (ui->image_undetected->pixmap() == NULL)
     {
         QMessageBox::warning(this, "警告", "保存失败,未采集到图像！");
         return;
@@ -462,24 +464,29 @@ void Widget::saveImage2(QString format, QString savePath)
  */
 void Widget::slot_displayAndDetect(cv::Mat *image)
 {
-    if (!image || image->empty()) {
+    if (!image || image->empty())
+    {
         return;
     }
 
     // 转换OpenCV Mat到QImage
     QImage img;
-    if (image->channels() == 3) {
-        img = QImage((const uchar*)image->data, image->cols, image->rows,
-                     image->step, QImage::Format_RGB888).rgbSwapped();
-    } else if (image->channels() == 1) {
-        img = QImage((const uchar*)image->data, image->cols, image->rows,
+    if (image->channels() == 3)
+    {
+        img = QImage((const uchar *)image->data, image->cols, image->rows,
+                     image->step, QImage::Format_RGB888)
+                  .rgbSwapped();
+    }
+    else if (image->channels() == 1)
+    {
+        img = QImage((const uchar *)image->data, image->cols, image->rows,
                      image->step, QImage::Format_Grayscale8);
     }
 
     // 显示图像
     QPixmap pixmap = QPixmap::fromImage(img);
     ui->image_undetected->setPixmap(pixmap.scaled(ui->image_undetected->size(),
-                                    Qt::KeepAspectRatio, Qt::SmoothTransformation));
+                                                  Qt::KeepAspectRatio, Qt::SmoothTransformation));
 }
 
 /**
@@ -491,155 +498,164 @@ void Widget::slot_displayAndDetect(cv::Mat *image)
 void Widget::slot_readAndDetect(cv::Mat *image, Rect2d diffbox)
 {
     // 检查延迟剔除队列
-    if (!removalQueue.empty() && totalImages >= removalQueue.front().second - 1) {
+    if (!removalQueue.empty() && totalImages >= removalQueue.front().second - 1)
+    {
         qDebug() << "wrongindex" << wrongindex;
         wrongremove();
         removalQueue.pop();
     }
 
     currentImagesSnapshot = totalImages; // 每次循环中记录当前 totalImages 的快照
-        auto start = std::chrono::high_resolution_clock::now();
-        if (!image || image->empty()) {
-            qDebug() << "Error: Invalid input image.";
-            return;
-        }
-        mode=ui->comboBox_4->currentIndex();
-        if(mode==1)
-            img1=*image;
-        cv::Mat croppedImage;
-        //vector<QRect> detectedRects;
-        QRect detRect(0,0,0,0);
-        QRect detRect1(0,0,0,0);
-        // 1红色2绿色3蓝色
-        imageLabel->setColor(color);
-        //imageLabel->clearGreenRects();
-        if(judge)
+    auto start = std::chrono::high_resolution_clock::now();
+    if (!image || image->empty())
+    {
+        qDebug() << "Error: Invalid input image.";
+        return;
+    }
+    mode = ui->comboBox_4->currentIndex();
+    if (mode == 1)
+        img1 = *image;
+    cv::Mat croppedImage;
+    // vector<QRect> detectedRects;
+    QRect detRect(0, 0, 0, 0);
+    QRect detRect1(0, 0, 0, 0);
+    // 1红色2绿色3蓝色
+    imageLabel->setColor(color);
+    // imageLabel->clearGreenRects();
+    if (judge)
+    {
+        j = 1;
+        x++;
+        judge = false;
+    }
+    if ((j - 1) % x == 0)
+    {
+        imageLabel->clearGreenRects();
+        detectedRects.clear();
+        string1.clear();
+    }
+    if (!first)
+    {
+        double scaleX = static_cast<double>(ui->image_undetected->width()) / image->cols;
+        double scaleY = static_cast<double>(ui->image_undetected->height()) / image->rows;
+        int offsetX = (ui->image_undetected->width() - scaleX * image->cols) / 2;
+        int offsetY = (ui->image_undetected->height() - scaleY * image->rows) / 2;
+        QRect selectionRect1(
+            static_cast<int>(diffbox.x * scaleX + offsetX),
+            static_cast<int>(diffbox.y * scaleY + offsetY),
+            static_cast<int>(diffbox.width * scaleX),
+            static_cast<int>(diffbox.height * scaleY));
+        selectionRect = selectionRect1;
+    }
+    else
+    {
+        QRect selectionRect1(
+            static_cast<int>(diffbox.x),
+            static_cast<int>(diffbox.y),
+            static_cast<int>(diffbox.width),
+            static_cast<int>(diffbox.height));
+        selectionRect = selectionRect1;
+    }
+    // 确保有有效的选择区域
+    if (selectionRect.isNull())
+    {
+        //        QMessageBox::warning(this, "警告", "没有选择区域！");
+        return;
+    }
+    xRatio = static_cast<double>(image->cols) / imageLabel->width();
+    yRatio = static_cast<double>(image->rows) / imageLabel->height();
+    roi = cv::Rect(
+        static_cast<int>(selectionRect.left() * xRatio),
+        static_cast<int>(selectionRect.top() * yRatio),
+        static_cast<int>(selectionRect.width() * xRatio),
+        static_cast<int>(selectionRect.height() * yRatio)
+
+    );
+    roi &= cv::Rect(0, 0, image->cols, image->rows);
+    if (roi.width <= 0 || roi.height <= 0)
+    {
+        QMessageBox::warning(this, "警告", "选择区域无效！");
+        return;
+    }
+    else
+    {
+        // 提取 ROI
+        croppedImage = (*image)(roi);
+    }
+    if (croppedImage.type() != CV_8UC3)
+    {
+        cv::Mat temp;
+        cv::cvtColor(croppedImage, temp, cv::COLOR_GRAY2BGR);
+        croppedImage = temp;
+    }
+    QString target_qstring = setdatetime();
+    std::string target_string = target_qstring.toStdString();
+    ui->imagenum->setText(QString::number(totalImages));
+    std::vector<std::vector<std::vector<int>>> boxes;
+    det->Run(croppedImage, boxes);
+    vector<std::pair<std::string, cv::Rect>> str_res = rec->RunOCR(boxes, croppedImage, cls);
+    string str;
+    std::sort(str_res.begin(), str_res.end(), [](const auto &a, const auto &b)
+              {
+                  return a.second.y < b.second.y; // 按 Y 坐标升序排序（顶部元素在前）
+              });
+
+    // 清空之前的结果
+    allResults.clear();
+    detectedRects.clear();
+
+    // 现在按排序后的顺序处理结果
+    for (size_t i = 0; i < str_res.size(); i++)
+    {
+        auto &res = str_res[i];
+
+        // 清理文本：移除非字母数字和中文字符
+        res.first.erase(std::remove_if(res.first.begin(), res.first.end(), [this](char c)
+                                       { return !isAlnumOrChinese(c); }),
+                        res.first.end());
+
+        // 添加处理后的文本（只有一行时不加换行符）
+        if (i < str_res.size() - 1)
         {
-            j=1;
-            x++;
-            judge=false;
-        }
-        if((j-1)%x==0)
-        {
-            imageLabel->clearGreenRects();
-            detectedRects.clear();
-            string1.clear();
-        }
-        if(!first)
-        {
-            double scaleX = static_cast<double>(ui->image_undetected->width()) / image->cols;
-            double scaleY = static_cast<double>(ui->image_undetected->height()) / image->rows;
-            int offsetX = (ui->image_undetected->width() - scaleX * image->cols) /2;
-            int offsetY = (ui->image_undetected->height() - scaleY * image->rows) /2;
-            QRect selectionRect1(
-                        static_cast<int>(diffbox.x * scaleX + offsetX),
-                        static_cast<int>(diffbox.y * scaleY + offsetY),
-                        static_cast<int>(diffbox.width * scaleX),
-                        static_cast<int>(diffbox.height * scaleY)
-                        );
-            selectionRect=selectionRect1;
+            allResults += res.first + '\n'; // 不是最后一行，添加换行符
         }
         else
         {
-            QRect selectionRect1(
-                        static_cast<int>(diffbox.x ),
-                        static_cast<int>(diffbox.y),
-                        static_cast<int>(diffbox.width ),
-                        static_cast<int>(diffbox.height)
-                        );
-            selectionRect=selectionRect1;
-        }
-        // 确保有有效的选择区域
-        if (selectionRect.isNull()) {
-            //        QMessageBox::warning(this, "警告", "没有选择区域！");
-            return;
-
-        }
-        xRatio = static_cast<double>(image->cols) / imageLabel->width();
-        yRatio = static_cast<double>(image->rows) / imageLabel->height();
-        roi=cv::Rect(
-                    static_cast<int>(selectionRect.left() * xRatio),
-                    static_cast<int>(selectionRect.top() * yRatio),
-                    static_cast<int>(selectionRect.width() * xRatio),
-                    static_cast<int>(selectionRect.height() * yRatio)
-
-                    );
-        roi &= cv::Rect(0, 0, image->cols, image->rows);
-        if (roi.width <= 0 || roi.height <= 0) {
-            QMessageBox::warning(this, "警告", "选择区域无效！");
-            return;
-        } else {
-            // 提取 ROI
-            croppedImage = (*image)(roi);
-        }
-        if (croppedImage.type() != CV_8UC3)
-        {
-            cv::Mat temp;
-            cv::cvtColor(croppedImage, temp, cv::COLOR_GRAY2BGR);
-            croppedImage = temp;
-        }
-        QString target_qstring = setdatetime();
-        std::string target_string = target_qstring.toStdString();
-        ui->imagenum->setText(QString::number(totalImages));
-        std::vector<std::vector<std::vector<int>>> boxes;
-        det->Run(croppedImage, boxes);
-        vector<std::pair<std::string, cv::Rect>> str_res = rec->RunOCR(boxes, croppedImage, cls);
-        string str;
-        std::sort(str_res.begin(), str_res.end(), [](const auto& a, const auto& b) {
-            return a.second.y < b.second.y; // 按 Y 坐标升序排序（顶部元素在前）
-        });
-
-        // 清空之前的结果
-        allResults.clear();
-        detectedRects.clear();
-
-        // 现在按排序后的顺序处理结果
-        for (size_t i = 0; i < str_res.size(); i++) {
-            auto& res = str_res[i];
-
-            // 清理文本：移除非字母数字和中文字符
-            res.first.erase(std::remove_if(res.first.begin(), res.first.end(), [this](char c) {
-                return !isAlnumOrChinese(c);
-            }), res.first.end());
-
-            // 添加处理后的文本（只有一行时不加换行符）
-            if (i < str_res.size() - 1) {
-                allResults += res.first + '\n'; // 不是最后一行，添加换行符
-            } else {
-                allResults += res.first; // 最后一行，不加换行符
-            }
-
-            // 处理检测区域
-            detRect1.setX(res.second.x);
-            detRect1.setY(res.second.y);
-            detRect1.setWidth(res.second.width);
-            detRect1.setHeight(res.second.height);
-
-            // 转换为原始图像坐标
-            detRect.setX((detRect1.topLeft().x() + roi.x) / xRatio);
-            detRect.setY((detRect1.topLeft().y() + roi.y) / yRatio);
-            detRect.setWidth(detRect1.width() / xRatio);
-            detRect.setHeight(detRect1.height() / yRatio);
-            detectedRects.push_back(detRect);
+            allResults += res.first; // 最后一行，不加换行符
         }
 
-        // 显示 OCR 结果
-        ui->resultlabel_2->setText(QString::fromStdString(allResults));
-        ui->resultlabel_2->setWordWrap(true);
+        // 处理检测区域
+        detRect1.setX(res.second.x);
+        detRect1.setY(res.second.y);
+        detRect1.setWidth(res.second.width);
+        detRect1.setHeight(res.second.height);
 
-        // 增大字体
-        QFont font = ui->resultlabel_2->font();
-        font.setPointSize(16);
-        ui->resultlabel_2->setFont(font);
+        // 转换为原始图像坐标
+        detRect.setX((detRect1.topLeft().x() + roi.x) / xRatio);
+        detRect.setY((detRect1.topLeft().y() + roi.y) / yRatio);
+        detRect.setWidth(detRect1.width() / xRatio);
+        detRect.setHeight(detRect1.height() / yRatio);
+        detectedRects.push_back(detRect);
+    }
 
-        // 添加检测框
-        for (const auto& rect : detectedRects) {
-            imageLabel->addSelectionRect(rect, 2);
-        }
-        imageLabel->update();
+    // 显示 OCR 结果
+    ui->resultlabel_2->setText(QString::fromStdString(allResults));
+    ui->resultlabel_2->setWordWrap(true);
+
+    // 增大字体
+    QFont font = ui->resultlabel_2->font();
+    font.setPointSize(16);
+    ui->resultlabel_2->setFont(font);
+
+    // 添加检测框
+    for (const auto &rect : detectedRects)
+    {
+        imageLabel->addSelectionRect(rect, 2);
+    }
+    imageLabel->update();
 
     // 判断识别结果
-    if(j % x == 0)
+    if (j % x == 0)
     {
         if (allResults.empty())
         {
@@ -668,7 +684,7 @@ void Widget::slot_readAndDetect(cv::Mat *image, Rect2d diffbox)
         }
         else
         {
-            if(allResults == target_string)
+            if (allResults == target_string)
             {
                 // 识别成功：保存OK图像
                 totalImages++;
@@ -731,7 +747,8 @@ void Widget::slot_readAndDetect(cv::Mat *image, Rect2d diffbox)
 void Widget::slot_readAndDetect3(cv::Mat *image, Rect2d diffbox)
 {
     // 检查延迟剔除队列
-    if (!removalQueue.empty() && totalImages >= removalQueue.front().second - 1) {
+    if (!removalQueue.empty() && totalImages >= removalQueue.front().second - 1)
+    {
         qDebug() << "wrongindex" << wrongindex;
         wrongremove();
         removalQueue.pop();
@@ -740,24 +757,24 @@ void Widget::slot_readAndDetect3(cv::Mat *image, Rect2d diffbox)
     currentImagesSnapshot = totalImages;
     auto start = std::chrono::high_resolution_clock::now();
 
-    if (!image || image->empty()) {
+    if (!image || image->empty())
+    {
         qDebug() << "Error: Invalid input image.";
         return;
     }
-
 
     cv::Mat croppedImage;
 
     imageLabel->setColor(color);
 
-    if(judge)
+    if (judge)
     {
         j = 1;
         x++;
         judge = false;
     }
 
-    if((j-1) % x == 0)
+    if ((j - 1) % x == 0)
     {
         imageLabel->clearGreenRects();
         detectedRects.clear();
@@ -771,14 +788,13 @@ void Widget::slot_readAndDetect3(cv::Mat *image, Rect2d diffbox)
     int offsetY = (ui->image_undetected->height() - scaleY * image->rows) / 2;
 
     // 构建选择区域
-    if(first)
+    if (first)
     {
         QRect selectionRect1(
             static_cast<int>(diffbox.x * scaleX + offsetX),
             static_cast<int>(diffbox.y * scaleY + offsetY),
             static_cast<int>(diffbox.width * scaleX),
-            static_cast<int>(diffbox.height * scaleY)
-        );
+            static_cast<int>(diffbox.height * scaleY));
         selectionRect = selectionRect1;
     }
     else
@@ -787,12 +803,12 @@ void Widget::slot_readAndDetect3(cv::Mat *image, Rect2d diffbox)
             static_cast<int>(diffbox.x),
             static_cast<int>(diffbox.y),
             static_cast<int>(diffbox.width),
-            static_cast<int>(diffbox.height)
-        );
+            static_cast<int>(diffbox.height));
         selectionRect = selectionRect1;
     }
 
-    if (selectionRect.isNull()) {
+    if (selectionRect.isNull())
+    {
         QMessageBox::warning(this, "警告", "没有选择区域！");
         return;
     }
@@ -804,12 +820,12 @@ void Widget::slot_readAndDetect3(cv::Mat *image, Rect2d diffbox)
         static_cast<int>(selectionRect.left() * xRatio),
         static_cast<int>(selectionRect.top() * yRatio),
         static_cast<int>(selectionRect.width() * xRatio),
-        static_cast<int>(selectionRect.height() * yRatio)
-    );
+        static_cast<int>(selectionRect.height() * yRatio));
 
     roi &= cv::Rect(0, 0, image->cols, image->rows);
 
-    if (roi.width <= 0 || roi.height <= 0) {
+    if (roi.width <= 0 || roi.height <= 0)
+    {
         QMessageBox::warning(this, "警告", "选择区域无效！");
         return;
     }
@@ -836,14 +852,15 @@ void Widget::slot_readAndDetect3(cv::Mat *image, Rect2d diffbox)
     // 判断是否达到用户阈值
     QString judge = (ssimvalue > number ? "yes" : "no");
 
-    for (const auto& rect : detectedRects) {
+    for (const auto &rect : detectedRects)
+    {
         imageLabel->addSelectionRect(rect, 2);
     }
     imageLabel->update();
 
-    if(j % x == 0)
+    if (j % x == 0)
     {
-        if(judge == "no")
+        if (judge == "no")
         {
             if ((ui->comboBox->currentIndex() == 1) || (ui->comboBox->currentIndex() == 3))
             {
@@ -902,7 +919,8 @@ void Widget::slot_readAndDetect3(cv::Mat *image, Rect2d diffbox)
 void Widget::slot_readAndDetect4(cv::Mat *image, Rect2d diffbox)
 {
     // 检查延迟剔除队列
-    if (!removalQueue.empty() && totalImages >= removalQueue.front().second - 1) {
+    if (!removalQueue.empty() && totalImages >= removalQueue.front().second - 1)
+    {
         qDebug() << "wrongindex" << wrongindex;
         wrongremove();
         removalQueue.pop();
@@ -911,24 +929,24 @@ void Widget::slot_readAndDetect4(cv::Mat *image, Rect2d diffbox)
     currentImagesSnapshot = totalImages;
     auto start = std::chrono::high_resolution_clock::now();
 
-    if (!image || image->empty()) {
+    if (!image || image->empty())
+    {
         qDebug() << "Error: Invalid input image.";
         return;
     }
-
 
     cv::Mat croppedImage;
 
     imageLabel->setColor(color);
 
-    if(judge)
+    if (judge)
     {
         j = 1;
         x++;
         judge = false;
     }
 
-    if((j-1) % x == 0)
+    if ((j - 1) % x == 0)
     {
         imageLabel->clearGreenRects();
         detectedRects.clear();
@@ -940,14 +958,13 @@ void Widget::slot_readAndDetect4(cv::Mat *image, Rect2d diffbox)
     int offsetX = (ui->image_undetected->width() - scaleX * image->cols) / 2;
     int offsetY = (ui->image_undetected->height() - scaleY * image->rows) / 2;
 
-    if(first)
+    if (first)
     {
         QRect selectionRect1(
             static_cast<int>(diffbox.x * scaleX + offsetX),
             static_cast<int>(diffbox.y * scaleY + offsetY),
             static_cast<int>(diffbox.width * scaleX),
-            static_cast<int>(diffbox.height * scaleY)
-        );
+            static_cast<int>(diffbox.height * scaleY));
         selectionRect = selectionRect1;
     }
     else
@@ -956,12 +973,12 @@ void Widget::slot_readAndDetect4(cv::Mat *image, Rect2d diffbox)
             static_cast<int>(diffbox.x),
             static_cast<int>(diffbox.y),
             static_cast<int>(diffbox.width),
-            static_cast<int>(diffbox.height)
-        );
+            static_cast<int>(diffbox.height));
         selectionRect = selectionRect1;
     }
 
-    if (selectionRect.isNull()) {
+    if (selectionRect.isNull())
+    {
         QMessageBox::warning(this, "警告", "没有选择区域！");
         return;
     }
@@ -973,12 +990,12 @@ void Widget::slot_readAndDetect4(cv::Mat *image, Rect2d diffbox)
         static_cast<int>(selectionRect.left() * xRatio),
         static_cast<int>(selectionRect.top() * yRatio),
         static_cast<int>(selectionRect.width() * xRatio),
-        static_cast<int>(selectionRect.height() * yRatio)
-    );
+        static_cast<int>(selectionRect.height() * yRatio));
 
     roi &= cv::Rect(0, 0, image->cols, image->rows);
 
-    if (roi.width <= 0 || roi.height <= 0) {
+    if (roi.width <= 0 || roi.height <= 0)
+    {
         QMessageBox::warning(this, "警告", "选择区域无效！");
         return;
     }
@@ -1006,14 +1023,15 @@ void Widget::slot_readAndDetect4(cv::Mat *image, Rect2d diffbox)
     QString judge = (detectnum == number1 ? "ok" : "no");
     ui->lineBoxIndex_5->setText(QString::number(detectnum));
 
-    for (const auto& rect : detectedRects) {
+    for (const auto &rect : detectedRects)
+    {
         imageLabel->addSelectionRect(rect, 2);
     }
     imageLabel->update();
 
-    if(j % x == 0)
+    if (j % x == 0)
     {
-        if(judge == "no")
+        if (judge == "no")
         {
             if ((ui->comboBox->currentIndex() == 1) || (ui->comboBox->currentIndex() == 3))
             {
@@ -1068,7 +1086,7 @@ void Widget::slot_readAndDetect4(cv::Mat *image, Rect2d diffbox)
  */
 void Widget::on_VideoShoot_clicked()
 {
-    if(!m_bOpenDevice)
+    if (!m_bOpenDevice)
     {
         QMessageBox::warning(this, "警告", "采集失败,请打开设备！");
         return;
@@ -1119,7 +1137,7 @@ void Widget::on_VideoShoot_clicked()
  */
 void Widget::on_ReShoot_clicked()
 {
-    if(!m_bOpenDevice)
+    if (!m_bOpenDevice)
     {
         QMessageBox::warning(this, "警告", "采集失败,请打开设备！");
         return;
@@ -1138,14 +1156,14 @@ void Widget::on_ReShoot_clicked()
 
     QMessageBox::warning(this, "提示", "先画识别框再画定位框！画完请不要关闭弹出窗口");
 
-    if(!m_bOpenDevice)
+    if (!m_bOpenDevice)
     {
         QMessageBox::warning(this, "警告", "请先打开相机！");
         return;
     }
 
     // 启动工作线程
-    if(!myThread->isRunning())
+    if (!myThread->isRunning())
     {
         myThread->start();
     }
@@ -1207,11 +1225,13 @@ void Widget::on_Saveimage_clicked()
     QDir dir(currentPath);
     QFileInfoList files = dir.entryInfoList(QStringList() << "*.png" << "*.PNG", QDir::Files);
 
-    foreach (const QFileInfo &fileInfo, files) {
+    foreach (const QFileInfo &fileInfo, files)
+    {
         QString filePath = fileInfo.absoluteFilePath();
         qDebug() << "Found file: " << filePath;
 
-        if (QFile::remove(filePath)) {
+        if (QFile::remove(filePath))
+        {
             qDebug() << "Successfully removed: " << filePath;
         }
     }
@@ -1241,7 +1261,8 @@ void Widget::on_Saveimage_clicked()
     templatematch->extractDigits(muban, digitTemplates);
 
     // 保存分割后的字符图像
-    for (size_t i = 0; i < digitTemplates.size(); ++i) {
+    for (size_t i = 0; i < digitTemplates.size(); ++i)
+    {
         std::stringstream ss;
         ss << (i + 1) << ".png";
         std::string filename = ss.str();
@@ -1270,7 +1291,7 @@ void Widget::on_ConnectpushButton_clicked()
 
     int tmp = client->ConnectTo(Address, 0, 1);
 
-    if(tmp == 0)
+    if (tmp == 0)
     {
         QMessageBox::information(this, "success", "PLC连接成功");
     }
@@ -1287,7 +1308,7 @@ void Widget::on_DisconnectpushButton_clicked()
 {
     int tmp = client->Disconnect();
 
-    if(tmp == 0)
+    if (tmp == 0)
     {
         QMessageBox::information(this, "success", "PLC断开成功");
     }
@@ -1303,7 +1324,8 @@ void Widget::on_DisconnectpushButton_clicked()
  */
 void Widget::on_WriteVDpushButton_clicked()
 {
-    if(!client->Connected()) {
+    if (!client->Connected())
+    {
         return;
     }
 
@@ -1318,7 +1340,7 @@ void Widget::on_WriteVDpushButton_clicked()
 
     // 写入DB1.924
     int tmp = client->WriteArea(S7AreaDB, 1, 924, 4, S7WLDWord, v_data);
-    if(tmp != 0)
+    if (tmp != 0)
     {
         QMessageBox::warning(this, "error", "设置失败");
     }
@@ -1335,7 +1357,8 @@ void Widget::on_WriteVDpushButton_clicked()
  */
 void Widget::on_WriteVDpushButton_2_clicked()
 {
-    if(!client->Connected()) {
+    if (!client->Connected())
+    {
         return;
     }
 
@@ -1350,7 +1373,7 @@ void Widget::on_WriteVDpushButton_2_clicked()
 
     // 写入DB1.920
     int tmp2 = client->WriteArea(S7AreaDB, 1, 920, 4, S7WLDWord, delay_data);
-    if(tmp2 != 0)
+    if (tmp2 != 0)
     {
         QMessageBox::warning(this, "error", "设置失败");
     }
@@ -1366,7 +1389,8 @@ void Widget::on_WriteVDpushButton_2_clicked()
  */
 void Widget::on_WriteVDpushButton_3_clicked()
 {
-    if (!client->Connected()) {
+    if (!client->Connected())
+    {
         return;
     }
 
@@ -1395,7 +1419,8 @@ void Widget::on_WriteVDpushButton_3_clicked()
  */
 void Widget::on_pushButton_8_clicked()
 {
-    if (!client->Connected()) {
+    if (!client->Connected())
+    {
         return;
     }
 
@@ -1423,24 +1448,24 @@ void Widget::on_pushButton_8_clicked()
  * @param mat 输入的cv::Mat对象
  * @return QImage 转换后的QImage对象
  */
-QImage Widget::cvMatToQImage(const cv::Mat& mat)
+QImage Widget::cvMatToQImage(const cv::Mat &mat)
 {
-    if(mat.type() == CV_8UC1)
+    if (mat.type() == CV_8UC1)
     {
         QImage image(mat.data, mat.cols, mat.rows, static_cast<int>(mat.step),
-                    QImage::Format_Grayscale8);
+                     QImage::Format_Grayscale8);
         return image.copy();
     }
-    else if(mat.type() == CV_8UC3)
+    else if (mat.type() == CV_8UC3)
     {
         QImage image(mat.data, mat.cols, mat.rows, static_cast<int>(mat.step),
-                    QImage::Format_RGB888);
+                     QImage::Format_RGB888);
         return image.rgbSwapped();
     }
-    else if(mat.type() == CV_8UC4)
+    else if (mat.type() == CV_8UC4)
     {
         QImage image(mat.data, mat.cols, mat.rows, static_cast<int>(mat.step),
-                    QImage::Format_ARGB32);
+                     QImage::Format_ARGB32);
         return image.copy();
     }
     else
@@ -1462,7 +1487,7 @@ void Widget::on_cancel_clicked()
     imageLabel->setColor(1);
     myThread->stopTracking();
 
-    if(cameraThread)
+    if (cameraThread)
     {
         cameraThread->forceStop();
         cameraThread->stopTracking();
@@ -1490,9 +1515,6 @@ void Widget::on_cancel_clicked()
     digitTemplates.clear();
 }
 
-
-
-
 bool Widget::isChineseChar(unsigned char c)
 {
     return (c & 0x80) != 0;
@@ -1516,47 +1538,55 @@ void Widget::on_textsure_btn_clicked()
  * @param image 输入的QImage对象
  * @return cv::Mat* 转换后的Mat指针
  */
-Mat* Widget::QImageToMat(const QImage &image)
+Mat *Widget::QImageToMat(const QImage &image)
 {
     cv::Mat *mat = nullptr;
-    if (image.isNull()) {
+    if (image.isNull())
+    {
         qWarning() << "QImage is null";
         return nullptr;
     }
 
     qDebug() << "QImage format:" << image.format();
-    switch (image.format()) {
-    case QImage::Format_RGB32: {
+    switch (image.format())
+    {
+    case QImage::Format_RGB32:
+    {
         mat = new cv::Mat(image.height(), image.width(), CV_8UC4,
-                          const_cast<uchar*>(image.bits()), image.bytesPerLine());
+                          const_cast<uchar *>(image.bits()), image.bytesPerLine());
         cv::cvtColor(*mat, *mat, cv::COLOR_BGRA2BGR);
         break;
     }
-    case QImage::Format_ARGB32: {
+    case QImage::Format_ARGB32:
+    {
         mat = new cv::Mat(image.height(), image.width(), CV_8UC4,
-                          const_cast<uchar*>(image.bits()), image.bytesPerLine());
+                          const_cast<uchar *>(image.bits()), image.bytesPerLine());
         cv::cvtColor(*mat, *mat, cv::COLOR_BGRA2BGR);
         break;
     }
-    case QImage::Format_RGB888: {
+    case QImage::Format_RGB888:
+    {
         mat = new cv::Mat(image.height(), image.width(), CV_8UC3,
-                          const_cast<uchar*>(image.bits()), image.bytesPerLine());
+                          const_cast<uchar *>(image.bits()), image.bytesPerLine());
         cv::cvtColor(*mat, *mat, cv::COLOR_RGB2BGR);
         break;
     }
-    case QImage::Format_Grayscale8: {
+    case QImage::Format_Grayscale8:
+    {
         mat = new cv::Mat(image.height(), image.width(), CV_8UC1,
-                          const_cast<uchar*>(image.bits()), image.bytesPerLine());
+                          const_cast<uchar *>(image.bits()), image.bytesPerLine());
         cv::cvtColor(*mat, *mat, cv::COLOR_RGB2BGR);
         break;
     }
-    default: {
+    default:
+    {
         qWarning() << "QImage format not handled in switch:" << image.format();
         break;
     }
     }
 
-    if (!mat || mat->empty()) {
+    if (!mat || mat->empty())
+    {
         qWarning() << "Failed to convert QImage to cv::Mat";
         return nullptr;
     }
@@ -1638,8 +1668,8 @@ void Widget::on_pushButton_3_clicked()
 void Widget::on_pushButton_5_clicked()
 {
     QString fileName = QFileDialog::getSaveFileName(this, "save image",
-                       "C:/Users/Administrator/Desktop/",
-                       "JPEG Files (*.jpg);;PNG Files (*.png)");
+                                                    "C:/Users/Administrator/Desktop/",
+                                                    "JPEG Files (*.jpg);;PNG Files (*.png)");
 
     if (fileName.isEmpty())
     {
@@ -1667,14 +1697,18 @@ void Widget::on_pushButton_4_clicked()
     QRegularExpression regex(R"((\d\(\d+\))|(\d))");
     QRegularExpressionMatchIterator matchIt = regex.globalMatch(mubiaozifu);
 
-    while (matchIt.hasNext()) {
+    while (matchIt.hasNext())
+    {
         QRegularExpressionMatch match = matchIt.next();
         QString unit;
 
-        if (!match.captured(1).isEmpty()) {
-            unit = match.captured(1);  // 如"0(1)"
-        } else {
-            unit = match.captured(2);  // 如"2"
+        if (!match.captured(1).isEmpty())
+        {
+            unit = match.captured(1); // 如"0(1)"
+        }
+        else
+        {
+            unit = match.captured(2); // 如"2"
         }
         fileNames.append(unit + ".jpg");
     }
@@ -1682,9 +1716,10 @@ void Widget::on_pushButton_4_clicked()
     digitTemplates.clear();
 
     QString dirPath = QFileDialog::getExistingDirectory(nullptr, "选择模板文件夹",
-                                                      "C:/Users/Administrator/Desktop/",
-                                                      QFileDialog::ShowDirsOnly);
-    if (dirPath.isEmpty()) {
+                                                        "C:/Users/Administrator/Desktop/",
+                                                        QFileDialog::ShowDirsOnly);
+    if (dirPath.isEmpty())
+    {
         return;
     }
 
@@ -1694,26 +1729,30 @@ void Widget::on_pushButton_4_clicked()
 
     QFileInfoList fileList = directory.entryInfoList(
         filters,
-        QDir::Files | QDir::NoDotAndDotDot
-    );
+        QDir::Files | QDir::NoDotAndDotDot);
 
-    for (const QFileInfo& fileInfo : fileList) {
+    for (const QFileInfo &fileInfo : fileList)
+    {
         QString fileName = fileInfo.fileName();
-        if (!filePathMap.contains(fileName)) {
+        if (!filePathMap.contains(fileName))
+        {
             filePathMap.insert(fileName, fileInfo.absoluteFilePath());
         }
     }
 
     // 加载图像
-    for (const QString& fileName : fileNames) {
-        if (filePathMap.contains(fileName)) {
+    for (const QString &fileName : fileNames)
+    {
+        if (filePathMap.contains(fileName))
+        {
             QString filePath = filePathMap[fileName];
             cv::Mat templateImg = cv::imread(
                 filePath.toLocal8Bit().constData(),
-                cv::IMREAD_GRAYSCALE
-            );
+                cv::IMREAD_GRAYSCALE);
             digitTemplates.push_back(templateImg.empty() ? cv::Mat() : templateImg);
-        } else {
+        }
+        else
+        {
             digitTemplates.push_back(cv::Mat());
         }
     }
@@ -1728,8 +1767,7 @@ void Widget::on_pushButton_6_clicked()
         this,
         "选择目标文件夹",
         "C:/",
-        QFileDialog::ShowDirsOnly
-    );
+        QFileDialog::ShowDirsOnly);
     qDebug() << "save file path:" << selectedDir;
 }
 
@@ -1770,11 +1808,19 @@ void Widget::on_pushButton_9_clicked()
     int index = ui->comboBox_2->currentIndex();
     int angleValue = 0;
 
-    switch (index) {
-    case 1: angleValue = 1; break;
-    case 2: angleValue = 2; break;
-    case 3: angleValue = 3; break;
-    default: angleValue = 0;
+    switch (index)
+    {
+    case 1:
+        angleValue = 1;
+        break;
+    case 2:
+        angleValue = 2;
+        break;
+    case 3:
+        angleValue = 3;
+        break;
+    default:
+        angleValue = 0;
     }
 
     emit rotate(angleValue);
@@ -1789,63 +1835,66 @@ void Widget::loadSettings()
 {
     QSettings settings("YourCompany", "YourApplication");
 
-    if(settings.contains("lineEdit_6_value"))
+    if (settings.contains("lineEdit_6_value"))
         ui->lineEdit_6->setText(settings.value("lineEdit_6_value").toString());
 
-    if(settings.contains("lineEdit_7_value"))
+    if (settings.contains("lineEdit_7_value"))
         ui->lineEdit_7->setText(settings.value("lineEdit_7_value").toString());
 
-    if(settings.contains("lineEdit_8_value"))
+    if (settings.contains("lineEdit_8_value"))
         ui->lineEdit_8->setText(settings.value("lineEdit_8_value").toString());
 
-    if(settings.contains("lineEdit_20_value"))
+    if (settings.contains("lineEdit_20_value"))
         ui->lineEdit_20->setText(settings.value("lineEdit_20_value").toString());
 
-    if(settings.contains("lineEdit_12_value"))
+    if (settings.contains("lineEdit_12_value"))
         ui->lineEdit_12->setText(settings.value("lineEdit_12_value").toString());
 
-    if(settings.contains("lineEdit_4_value"))
+    if (settings.contains("lineEdit_4_value"))
         ui->lineEdit_4->setText(settings.value("lineEdit_4_value").toString());
 
-    if(settings.contains("lineEdit_13_value"))
+    if (settings.contains("lineEdit_13_value"))
         ui->lineEdit_13->setText(settings.value("lineEdit_13_value").toString());
 
-    if(settings.contains("lineEdit_14_value"))
+    if (settings.contains("lineEdit_14_value"))
         ui->lineEdit_14->setText(settings.value("lineEdit_14_value").toString());
 
-    if(settings.contains("lineEdit_15_value"))
+    if (settings.contains("lineEdit_15_value"))
         ui->lineEdit_15->setText(settings.value("lineEdit_15_value").toString());
 
-    if(settings.contains("lineEdit_18_value"))
+    if (settings.contains("lineEdit_18_value"))
         ui->lineEdit_18->setText(settings.value("lineEdit_18_value").toString());
 
-    if(settings.contains("lineEdit_19_value"))
+    if (settings.contains("lineEdit_19_value"))
         ui->lineEdit_19->setText(settings.value("lineEdit_19_value").toString());
 
-    if(settings.contains("lineEdit_yuzhi_value"))
+    if (settings.contains("lineEdit_yuzhi_value"))
         ui->lineEdit_yuzhi->setText(settings.value("lineEdit_yuzhi_value").toString());
 
-    if(settings.contains("dateEdit_value"))
+    if (settings.contains("dateEdit_value"))
         ui->dateEdit->setPlainText(settings.value("dateEdit_value").toString());
 
-    if(settings.contains("comboBox_2_value")) {
+    if (settings.contains("comboBox_2_value"))
+    {
         QString value = settings.value("comboBox_2_value").toString();
         int index = ui->comboBox_2->findText(value);
-        if(index >= 0)
+        if (index >= 0)
             ui->comboBox_2->setCurrentIndex(index);
     }
 
-    if(settings.contains("comboBox_3_value")) {
-       QString value1 = settings.value("comboBox_3_value").toString();
-       int index = ui->comboBox_3->findText(value1);
-       if(index >= 0)
+    if (settings.contains("comboBox_3_value"))
+    {
+        QString value1 = settings.value("comboBox_3_value").toString();
+        int index = ui->comboBox_3->findText(value1);
+        if (index >= 0)
             ui->comboBox_3->setCurrentIndex(index);
     }
 
-    if(settings.contains("comboBox_4_value")) {
-       QString value2 = settings.value("comboBox_4_value").toString();
-       int index = ui->comboBox_4->findText(value2);
-       if(index >= 0)
+    if (settings.contains("comboBox_4_value"))
+    {
+        QString value2 = settings.value("comboBox_4_value").toString();
+        int index = ui->comboBox_4->findText(value2);
+        if (index >= 0)
             ui->comboBox_4->setCurrentIndex(index);
     }
 }
@@ -1902,22 +1951,21 @@ void Widget::setupDefaultValues()
     ui->comboBox_3->setCurrentText("间歇触发模式");
 }
 
-
 void Widget::on_CloseCamera_clicked()
 {
-    if(myThread->isRunning())
+    if (myThread->isRunning())
     {
         myThread->requestInterruption();
         myThread->wait();
     }
-    if(m_pcMyCamera)
+    if (m_pcMyCamera)
     {
         m_pcMyCamera->Close();
         delete m_pcMyCamera;
         m_pcMyCamera = NULL;
         m_bOpenDevice = false;
     }
-    //清空文本并将文本置0
+    // 清空文本并将文本置0
     ui->resultlabel->clear();
     imageLabel->clear();
     ui->image_undetected->clear();
@@ -1926,8 +1974,8 @@ void Widget::on_CloseCamera_clicked()
     //    ui->ocrResult->clear();
     ui->resultlabel_2->clear();
     ui->speedLabel->clear();
-    ngImages=0;
-    totalImages=0;
+    ngImages = 0;
+    totalImages = 0;
     //    qDebug()<<"totaltime"<<totalTime<<"s";
     //    totalTime=0;
     // 标记相机关闭状态
@@ -1935,18 +1983,17 @@ void Widget::on_CloseCamera_clicked()
     ui->statusLabel->setText("相机已关闭");
 }
 
-
 void Widget::on_plcbtn_clicked()
 {
-    j=1;
+    j = 1;
     ui->image_undetected->clear();
     ui->imagenum->clear();
     ui->ngnum->clear();
     //    ui->ocrResult->clear();
     ui->resultlabel_2->clear();
     ui->speedLabel->clear();
-    ngImages=0;
-    totalImages=0;
+    ngImages = 0;
+    totalImages = 0;
 
     if (!m_bOpenDevice)
     {
@@ -1968,68 +2015,66 @@ void Widget::on_plcbtn_clicked()
 
         // 创建并启动相机线程
         cameraThread = new CameraThread(this, m_pcMyCamera);
-        connect(this,&Widget::rotate,cameraThread,&CameraThread::receiveangle1);
+        connect(this, &Widget::rotate, cameraThread, &CameraThread::receiveangle1);
 
-        connect(cameraThread, &CameraThread::signal_cleanlabel,this,&Widget::slot_clearResultLabel);
+        connect(cameraThread, &CameraThread::signal_cleanlabel, this, &Widget::slot_clearResultLabel);
         connect(cameraThread, &CameraThread::signal_messImage, this, &Widget::slot_displayAndDetect);
 
+        QObject::connect(cameraThread, &CameraThread::signal_sendForDetection, this, [this](cv::Mat *img, Rect2d rect)
+                         {
+                             if (ui->comboBox_4->currentIndex() == 2)
+                             {
+                                 this->slot_readAndDetect(img, rect); // OCR
+                             }
+                             else if (ui->comboBox_4->currentIndex() == 0)
+                             {
+                                 this->slot_readAndDetect3(img, rect); // 模板匹配
+                             }
+                             else if (ui->comboBox_4->currentIndex() == 1)
+                             {
+                                 this->slot_readAndDetect4(img, rect); // 字库匹配
+                             }
+                         });
 
-        QObject::connect(cameraThread, &CameraThread::signal_sendForDetection, this, [this](cv::Mat* img, Rect2d rect) {
-            if (ui->comboBox_4->currentIndex() == 2) {
-                this->slot_readAndDetect(img, rect);       //OCR
-
-            } else if(ui->comboBox_4->currentIndex() == 0) {
-                this->slot_readAndDetect3(img, rect);      //模板匹配
-
-            }
-            else if(ui->comboBox_4->currentIndex() == 1){
-                this->slot_readAndDetect4(img, rect);     //字库匹配
-
-            }
-
-
-        });
-
-
-        connect(this,&Widget::jiancestring,templatematch,&TemplateMatch::jianceshibiestr);
-        connect(this,&Widget::sendDataTo,cameraThread,&CameraThread::received);
-        connect(this,&Widget::imgmuban,templatematch,&TemplateMatch::recemuban);
-        connect(this,&Widget::caijianchicun,templatematch,&TemplateMatch::caijiansize);
+        connect(this, &Widget::jiancestring, templatematch, &TemplateMatch::jianceshibiestr);
+        connect(this, &Widget::sendDataTo, cameraThread, &CameraThread::received);
+        connect(this, &Widget::imgmuban, templatematch, &TemplateMatch::recemuban);
+        connect(this, &Widget::caijianchicun, templatematch, &TemplateMatch::caijiansize);
         int number = ui->lineEdit_yuzhi->text().toDouble();
         emit ssim(number);
         emit rotate(angle);
-        //用户选择追踪算法
-//        QString choice=ui->comboBox_2->currentText();
-//        emit choiceto(choice);
+        // 用户选择追踪算法
+        //        QString choice=ui->comboBox_2->currentText();
+        //        emit choiceto(choice);
 
-        //用户输入要识别的框数量
-//        bool ok;
-//        x=ui->lineEdit_shibie->text().toInt(&ok);
-//        emit shibienum(x);
+        // 用户输入要识别的框数量
+        //        bool ok;
+        //        x=ui->lineEdit_shibie->text().toInt(&ok);
+        //        emit shibienum(x);
 
-        QString text = ui->lineEdit_4->text();//延时
+        QString text = ui->lineEdit_4->text(); // 延时
         emit sendDataTo(text);
 
-        QString input=ui->dateEdit->toPlainText();
-        String targetstring1=input.toStdString();
+        QString input = ui->dateEdit->toPlainText();
+        String targetstring1 = input.toStdString();
         //        QMessageBox::warning(this,"sasas",input);
         emit jiancestring(targetstring1);
 
-        //确定裁剪尺寸
+        // 确定裁剪尺寸
         bool ok1;
-        int width_min=ui->lineEdit_5->text().toInt(&ok1);
-        int width_max=ui->lineEdit_9->text().toInt(&ok1);
-        int height_min=ui->lineEdit_10->text().toInt(&ok1);
-        int height_max=ui->lineEdit_11->text().toInt(&ok1);
-        int block_size1=ui->lineEdit_13->text().toInt(&ok1);
-//        int block_size2=ui->lineEdit_14->text().toInt(&ok1);
-        int kernelsize=ui->lineEdit_15->text().toInt(&ok1);
-        int horizontalKernel=ui->lineEdit_18->text().toInt(&ok1);
-        int verticalKernel=ui->lineEdit_19->text().toInt(&ok1);
-        int fixedcols=ui->lineEdit_16->text().toInt(&ok1);
-        int fixedrows=ui->lineEdit_17->text().toInt(&ok1);
+        int width_min = ui->lineEdit_5->text().toInt(&ok1);
+        int width_max = ui->lineEdit_9->text().toInt(&ok1);
+        int height_min = ui->lineEdit_10->text().toInt(&ok1);
+        int height_max = ui->lineEdit_11->text().toInt(&ok1);
+        int block_size1 = ui->lineEdit_13->text().toInt(&ok1);
+        //        int block_size2=ui->lineEdit_14->text().toInt(&ok1);
+        int kernelsize = ui->lineEdit_15->text().toInt(&ok1);
+        int horizontalKernel = ui->lineEdit_18->text().toInt(&ok1);
+        int verticalKernel = ui->lineEdit_19->text().toInt(&ok1);
+        int fixedcols = ui->lineEdit_16->text().toInt(&ok1);
+        int fixedrows = ui->lineEdit_17->text().toInt(&ok1);
 
-        emit caijianchicun(width_min,width_max,height_min,height_max,block_size1,fixedcols,fixedrows,horizontalKernel,verticalKernel);
+        emit caijianchicun(width_min, width_max, height_min, height_max, block_size1, fixedcols, fixedrows, horizontalKernel, verticalKernel);
         emit kernal(kernelsize);
         cameraThread->start();
         isCollecting = true;
@@ -2039,7 +2084,7 @@ void Widget::on_plcbtn_clicked()
         // 恢复按钮文本
         ui->plcbtn->setText("触发采集");
         cameraThread->stopTracking();
-        if(m_pcMyCamera)
+        if (m_pcMyCamera)
         {
             m_pcMyCamera->Close();
             delete m_pcMyCamera;
@@ -2051,11 +2096,10 @@ void Widget::on_plcbtn_clicked()
     }
 }
 
-
-//检测相机
+// 检测相机
 void Widget::on_HandwareDetect_clicked()
 {
-    if(m_bOpenDevice)
+    if (m_bOpenDevice)
     {
         QMessageBox::warning(this, "警告", "相机已连接！");
         return;
@@ -2072,7 +2116,7 @@ void Widget::on_HandwareDetect_clicked()
 
     // 打开设备
     m_pcMyCamera = new CMvCamera;
-    if(m_pcMyCamera == nullptr)
+    if (m_pcMyCamera == nullptr)
     {
         return;
     }
@@ -2080,8 +2124,8 @@ void Widget::on_HandwareDetect_clicked()
     // 假设只有一个相机，直接打开第一个设备
     int nIndex = 0;
     nRet = m_pcMyCamera->Open(m_stDevList.pDeviceInfo[nIndex]);
-//    qDebug() << "Connect:" << nRet;
-    if(MV_OK != nRet)
+    //    qDebug() << "Connect:" << nRet;
+    if (MV_OK != nRet)
     {
         delete m_pcMyCamera;
         m_pcMyCamera = nullptr;
@@ -2094,14 +2138,13 @@ void Widget::on_HandwareDetect_clicked()
         QMessageBox::information(this, "提示", "相机打开成功！");
     }
 
-
     // 设置为触发模式
     m_pcMyCamera->SetEnumValue("TriggerMode", 1);
     // 设置触发源为编码器触发
     m_pcMyCamera->SetEnumValue("TriggerSource", 0);
     // 设置默认曝光时间
     m_pcMyCamera->SetFloatValue("ExposureTime", 500);
-    m_pcMyCamera->SetFloatValue("TriggerDelay",0);
+    m_pcMyCamera->SetFloatValue("TriggerDelay", 0);
     // 开启相机采集
     m_pcMyCamera->RegisterImageCallBack();
     m_pcMyCamera->StartGrabbing();
@@ -2113,16 +2156,18 @@ void Widget::on_HandwareDetect_clicked()
     m_bOpenDevice = true;
 }
 
-//PLC模式选择
+// PLC模式选择
 void Widget::on_plcmodebtn_clicked()
 {
-    PLCmode=ui->comboBox_3->currentIndex();
-    if (!client->Connected()) { // 未连接则不执行
+    PLCmode = ui->comboBox_3->currentIndex();
+    if (!client->Connected())
+    { // 未连接则不执行
         QMessageBox::warning(this, "警告", "PLC未连接！");
         return;
     }
 
-    if (PLCmode==0) {
+    if (PLCmode == 0)
+    {
         uint8_t value = 0;
 
         byte mode_data[1] = {0}; // Buffer to hold the data to write to PLC
@@ -2133,9 +2178,9 @@ void Widget::on_plcmodebtn_clicked()
         // 写入DB1的1032位置，写入1个字节
         int tmp2 = client->WriteArea(S7AreaDB, 1, 1032, 1, S7WLByte, mode_data); // 使用S7WLByte确保只写入1个字节
         QMessageBox::information(this, "提示", "连续模式设置成功");
-
     }
-    else if (PLCmode==1){
+    else if (PLCmode == 1)
+    {
         uint8_t value = 1;
 
         byte mode_data[1] = {0}; // Buffer to hold the data to write to PLC
@@ -2149,30 +2194,29 @@ void Widget::on_plcmodebtn_clicked()
     }
 }
 
-//模板匹配参数设置
+// 模板匹配参数设置
 void Widget::on_pushButton_2_clicked()
 {
-    //确定裁剪尺寸
+    // 确定裁剪尺寸
     bool ok1;
-    int width_min=ui->lineEdit_5->text().toInt(&ok1);
-    int width_max=ui->lineEdit_9->text().toInt(&ok1);
-    int height_min=ui->lineEdit_10->text().toInt(&ok1);
-    int height_max=ui->lineEdit_11->text().toInt(&ok1);
-    int block_size1=ui->lineEdit_13->text().toInt(&ok1);
-//    int block_size2=ui->lineEdit_14->text().toInt(&ok1);
-    int kernelsize=ui->lineEdit_15->text().toInt(&ok1);
-    int horizontalKernel=ui->lineEdit_18->text().toInt(&ok1);
-    int verticalKernel=ui->lineEdit_19->text().toInt(&ok1);
-    int fixedcols=ui->lineEdit_16->text().toInt(&ok1);
-    int fixedrows=ui->lineEdit_17->text().toInt(&ok1);
+    int width_min = ui->lineEdit_5->text().toInt(&ok1);
+    int width_max = ui->lineEdit_9->text().toInt(&ok1);
+    int height_min = ui->lineEdit_10->text().toInt(&ok1);
+    int height_max = ui->lineEdit_11->text().toInt(&ok1);
+    int block_size1 = ui->lineEdit_13->text().toInt(&ok1);
+    //    int block_size2=ui->lineEdit_14->text().toInt(&ok1);
+    int kernelsize = ui->lineEdit_15->text().toInt(&ok1);
+    int horizontalKernel = ui->lineEdit_18->text().toInt(&ok1);
+    int verticalKernel = ui->lineEdit_19->text().toInt(&ok1);
+    int fixedcols = ui->lineEdit_16->text().toInt(&ok1);
+    int fixedrows = ui->lineEdit_17->text().toInt(&ok1);
 
-    emit caijianchicun(width_min,width_max,height_min,height_max,block_size1,fixedcols,fixedrows,horizontalKernel,verticalKernel);
+    emit caijianchicun(width_min, width_max, height_min, height_max, block_size1, fixedcols, fixedrows, horizontalKernel, verticalKernel);
     emit kernal(kernelsize);
-    QMessageBox::warning(this,"提示","模板尺寸设置成功");
+    QMessageBox::warning(this, "提示", "模板尺寸设置成功");
 }
 
-
-//剔除位置设置
+// 剔除位置设置
 void Widget::on_eliminatebutton_clicked()
 {
     wrongindex = ui->lineEdit_12->text().toInt();
